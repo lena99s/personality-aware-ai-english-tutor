@@ -1,0 +1,32 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# local config
+.env
+.env.*
+!.env.example
+
+# audio, models, pii
+*.wav
+*.webm
+*.mp3
+*.m4a
+*.ogg
+models/
+data/
+*.sqlite3
+*.db
+
+# editor
+.DS_Store
+.vscode/
+.idea/
