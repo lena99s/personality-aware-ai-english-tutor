@@ -1,19 +1,32 @@
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-
-from rest_framework import status
-from .ollama import generate_feedback
-
 import os
 import tempfile
-from .whisper import transcribe
 
-# health check  
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.decorators import api_view, parser_classes
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.response import Response
+
+from .ollama import generate_feedback
+from .whisper import transcribe
+from .serializers import (
+    HealthResponseSerializer,
+    FeedbackRequestSerializer, FeedbackResponseSerializer,
+    TranscribeRequestSerializer, TranscribeResponseSerializer,
+)
+
+
+@extend_schema(responses=HealthResponseSerializer, summary="Check the API is running")
 @api_view(["GET"])
 def health(request):
     return Response({"status": "ok"})
 
-# generate text feedback 
+
+@extend_schema(
+    request=FeedbackRequestSerializer,
+    responses=FeedbackResponseSerializer,
+    summary="Get feedback on a learner's answer in text",
+)
 @api_view(["POST"])
 def feedback(request):
     question = request.data.get("question", "")
@@ -26,14 +39,20 @@ def feedback(request):
         return Response({"error": f"ollama unavailable: {e}"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     return Response({"feedback": text})
 
-# transcribe audio recording
+
+@extend_schema(
+    request=TranscribeRequestSerializer,
+    responses=TranscribeResponseSerializer,
+    summary="Transcribe an audio answer with word timestamps",
+)
 @api_view(["POST"])
+@parser_classes([MultiPartParser, FormParser])
 def transcribe_audio(request):
     audio = request.FILES.get("audio")
     if not audio:
         return Response({"error": "audio is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-    # create a temporary file to store the uploaded audio
+    # save the upload to a temporary file so Whisper/ffmpeg can read it
     with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as f:
         for chunk in audio.chunks():
             f.write(chunk)
@@ -45,4 +64,4 @@ def transcribe_audio(request):
     finally:
         os.remove(path)
 
-    return Response(result) 
+    return Response(result)
