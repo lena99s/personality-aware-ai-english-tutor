@@ -7,11 +7,12 @@ from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 
-from .ollama import generate_feedback
+from .ollama import generate_feedback, generate_followup
 from .whisper import transcribe
 from .serializers import (
     HealthResponseSerializer,
     FeedbackRequestSerializer, FeedbackResponseSerializer,
+    FollowupRequestSerializer, FollowupResponseSerializer,
     TranscribeRequestSerializer, TranscribeResponseSerializer,
 )
 
@@ -65,3 +66,20 @@ def transcribe_audio(request):
         os.remove(path)
 
     return Response(result)
+
+@extend_schema(
+    request=FollowupRequestSerializer,
+    responses=FollowupResponseSerializer,
+    summary="Get a follow-up question based on the learner's answer",
+)
+@api_view(["POST"])
+def followup(request):
+    question = request.data.get("question", "")
+    answer = request.data.get("answer", "")
+    if not answer:
+        return Response({"error": "answer is required"}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        text = generate_followup(question, answer)
+    except Exception as e:
+        return Response({"error": f"ollama unavailable: {e}"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    return Response({"question": text})

@@ -20,3 +20,22 @@ def generate_feedback(question: str, transcript: str) -> str:
         ],
     )
     return response["message"]["content"]
+
+# followup prompts 
+FOLLOWUP_PROMPT = (
+    "You are a friendly English speaking tutor talking with a B1-B2 learner. "
+    "Ask ONE short, natural follow-up question based on the learner's answer, "
+    "so they can keep talking about the same topic. "
+    "Reply with the question only."
+)
+
+def generate_followup(question: str, answer: str) -> str:
+    response = client.chat(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": FOLLOWUP_PROMPT},
+            {"role": "user", "content": f"Question: {question}\nanswer: {answer}"},
+        ],
+    )
+
+    return response["message"]["content"]
