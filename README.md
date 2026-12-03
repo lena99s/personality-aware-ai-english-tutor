@@ -1,8 +1,10 @@
 # Personality-Aware AI English Tutor
 
-A voice-based English speaking practice app for learners of English as a second language. Learners answer conversation questions by speaking or typing, and an AI tutor gives short, helpful feedback on their answer.
+A voice-based English speaking practice app for learners of English as a second language. Learners answer conversation questions by speaking or typing, and an LLM tutor gives short, helpful feedback on their answer.
 
-The project is part of a COM3610 dissertation at the University of Sheffield, which explores how feedback can adapt to a learner's personality (OCEAN), speaking anxiety and preferences, building on the PATS framework (Rooein et al., 2026).
+This app is part of an ongoing COM3610 Dissertation Project module at the University of Sheffield, *Personality-Aware AI English Tutors: Adaptive Teaching Strategies with Large Language Models*, by Olena Shevchenko, supervised by Zheng Yuan. 
+
+> **Note:** This project is still in development, so features may change.
 
 ## What it does
 
